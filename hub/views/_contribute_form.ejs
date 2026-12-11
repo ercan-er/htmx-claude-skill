@@ -1,0 +1,52 @@
+<form id="contribute-form" class="page contribute" action="/contribute" method="post"
+      hx-post="/contribute" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt">
+  <h1 tabindex="-1" autofocus>Add a skill</h1>
+  <p class="lead">Share a reference, a pattern or a recipe. It is saved here at once, and you can open a pull request to add it to the skill for everyone.</p>
+  <input type="hidden" name="<%= csrfField %>" value="<%= csrfToken %>">
+
+  <% const field = (name) => errors[name] ? `aria-invalid="true" aria-describedby="${name}-error"` : ''; %>
+  <div class="grid">
+    <label>
+      <span>Title</span>
+      <input name="title" value="<%= values.title || '' %>" maxlength="80" required <%- field('title') %>>
+      <% if (errors.title) { %><small id="title-error" class="error"><%= errors.title %></small><% } %>
+    </label>
+    <label>
+      <span>Category</span>
+      <select name="category" <%- field('category') %>>
+        <% categories.forEach((c) => { %>
+          <option value="<%= c %>" <%= values.category === c ? 'selected' : '' %>><%= c %></option>
+        <% }); %>
+      </select>
+      <% if (errors.category) { %><small id="category-error" class="error"><%= errors.category %></small><% } %>
+    </label>
+  </div>
+
+  <label>
+    <span>Summary</span>
+    <input name="summary" value="<%= values.summary || '' %>" maxlength="160" placeholder="Swap a table row in place after an edit" required <%- field('summary') %>>
+    <% if (errors.summary) { %><small id="summary-error" class="error"><%= errors.summary %></small><% } %>
+  </label>
+
+  <label>
+    <span>Your name <em>(optional)</em></span>
+    <input name="author" value="<%= values.author || '' %>" maxlength="60" <%- field('author') %>>
+    <% if (errors.author) { %><small id="author-error" class="error"><%= errors.author %></small><% } %>
+  </label>
+
+  <div class="editor">
+    <label>
+      <span>Skill, in Markdown</span>
+      <textarea name="body" rows="16" required <%- field('body') %>
+                hx-post="/contribute/preview" hx-trigger="input changed delay:400ms, load"
+                hx-target="#preview" hx-swap="innerHTML"><%= values.body || '' %></textarea>
+      <% if (errors.body) { %><small id="body-error" class="error"><%= errors.body %></small><% } %>
+    </label>
+    <div>
+      <span class="label">Preview</span>
+      <div id="preview" class="markdown preview" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <button type="submit" class="button">Save skill</button>
+</form>

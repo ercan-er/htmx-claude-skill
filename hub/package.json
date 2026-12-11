@@ -1,0 +1,20 @@
+{
+  "name": "htmx-skill-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A browsable hub for the HTMX skill: search the references and patterns, read what is new in htmx, and contribute a skill of your own.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/hub.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.22.3",
+    "marked": "^18.4.1",
+    "sanitize-html": "^2.18.2"
+  }
+}

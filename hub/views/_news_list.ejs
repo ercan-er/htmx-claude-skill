@@ -1,0 +1,14 @@
+<ul class="news" hx-target="#content" hx-push-url="true">
+  <% items.forEach((item) => { %>
+    <li>
+      <span class="version">htmx <%= item.version %></span>
+      <div>
+        <h3><%= item.title %></h3>
+        <p><%= item.summary %></p>
+        <% if (item.reference) { %>
+          <a href="/skills/<%= item.reference %>" hx-get="/skills/<%= item.reference %>">Read the reference</a>
+        <% } %>
+      </div>
+    </li>
+  <% }); %>
+</ul>

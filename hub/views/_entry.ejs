@@ -1,0 +1,12 @@
+<article class="page entry">
+  <p class="crumb"><%= entry.category %><% if (entry.author) { %> · by <%= entry.author %><% } %></p>
+  <h1 tabindex="-1" autofocus><%= entry.title %></h1>
+  <% if (html !== null) { %>
+    <div class="markdown"><%- html %></div>
+  <% } else { %>
+    <p class="lead"><%= entry.summary %></p>
+    <p>The full example, ready to copy:</p>
+    <pre><code><%= entry.body %></code></pre>
+  <% } %>
+  <p class="source"><a href="<%= repositoryUrl %>/blob/main/<%= entry.source %>">View <%= entry.source %> on GitHub</a></p>
+</article>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMX Skill Hub</title>
+  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "(403|404|422)", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
+  <script src="https://unpkg.com/htmx.org@2.0.11"></script>
+  <link rel="stylesheet" href="/hub.css">
+</head>
+<body hx-headers='{"X-CSRF-Token": "<%= csrfToken %>"}'>
+  <header class="topbar">
+    <a class="brand" href="/" hx-get="/" hx-target="#content" hx-push-url="true">HTMX Skill Hub</a>
+    <nav aria-label="Main" hx-target="#content" hx-push-url="true">
+      <a href="/" hx-get="/">Browse</a>
+      <a href="/whats-new" hx-get="/whats-new">What's new</a>
+      <a class="button" href="/contribute" hx-get="/contribute">Add a skill</a>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <form class="search" action="/search" method="get" role="search"
+            hx-get="/search" hx-target="#catalog" hx-swap="outerHTML"
+            hx-trigger="input delay:250ms, change[target.tagName==='SELECT'], submit">
+        <label class="sr-only" for="q">Search skills</label>
+        <input id="q" type="search" name="q" value="<%= q %>" placeholder="Search skills, e.g. sse" autocomplete="off">
+        <label class="sr-only" for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All categories</option>
+          <% categories.forEach((c) => { %>
+            <option value="<%= c %>" <%= category === c ? 'selected' : '' %>><%= c %></option>
+          <% }); %>
+        </select>
+      </form>
+      <%- include('_catalog', { entries, q, total }) %>
+    </aside>
+
+    <main id="content" tabindex="-1">
+      <%- include(view) %>
+    </main>
+  </div>
+</body>
+</html>

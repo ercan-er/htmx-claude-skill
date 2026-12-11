@@ -1,0 +1,9 @@
+<section class="page done">
+  <h1 tabindex="-1" autofocus>Saved: <%= title %></h1>
+  <p class="lead">Your skill is in the hub now. To add it to the skill for everyone, open a pull request: GitHub opens with the file filled in.</p>
+  <p class="actions">
+    <a class="button" href="<%= pullRequestUrl %>" target="_blank" rel="noopener">Open a pull request</a>
+    <a href="/skills/<%= slug %>" hx-get="/skills/<%= slug %>" hx-target="#content" hx-push-url="true">View your skill</a>
+  </p>
+</section>
+<% if (oob) { %><%- include('_catalog', { entries, q: '', total, oob: true }) %><% } %>

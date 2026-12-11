@@ -21,3 +21,6 @@ examples/express-demo/node_modules/
 # Environment files
 .env
 .env.local
+
+# Skill Hub (a local web app, not part of the skill)
+hub/
