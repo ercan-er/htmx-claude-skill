@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMX Bulk Update Pattern</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .status-active { color: #2e7d32; }
+    .status-inactive { color: #999; }
+    .htmx-request button { opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <h1>Bulk Update Pattern</h1>
+  <p>Select rows and change them in one request. The server returns the updated rows, and the counter is
+     updated out of band with <code>hx-swap-oob</code>, with no client-side state.</p>
+
+  <form id="bulk-form" hx-target="#users" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <div class="toolbar">
+      <button type="submit" hx-post="/users/activate">Activate</button>
+      <button type="submit" hx-post="/users/deactivate">Deactivate</button>
+      <span>Active users: <strong id="active-count">1</strong></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th></th><th>Name</th><th>Status</th></tr>
+      </thead>
+      <tbody id="users">
+        <tr>
+          <td><input type="checkbox" name="ids" value="1" aria-label="Select Ada"></td>
+          <td>Ada</td>
+          <td class="status-active">Active</td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" name="ids" value="2" aria-label="Select Linus"></td>
+          <td>Linus</td>
+          <td class="status-inactive">Inactive</td>
+        </tr>
+      </tbody>
+    </table>
+  </form>
+
+  <div id="status" aria-live="polite"></div>
+
+  <script>
+    // Server endpoint:
+    // POST /users/activate   body: ids=1&ids=2
+    // Validates the ids, updates them, then returns the whole <tbody> again:
+    //
+    // <tbody id="users">
+    //   <tr>...Ada... Active</tr>
+    //   <tr>...Linus... Active</tr>
+    // </tbody>
+    // <strong id="active-count" hx-swap-oob="true">2</strong>
+    // <div id="status" hx-swap-oob="true">2 users activated</div>
+    //
+    // The rows are re-rendered by the server, the checkboxes come back cleared,
+    // and the counter and the announcement change in the same response.
+  </script>
+</body>
+</html>

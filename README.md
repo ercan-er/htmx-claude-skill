@@ -76,7 +76,7 @@ This skill is server-first.
 # Included
 
 - **Modular skill layout:** core rules (`skill/skills.md`), activation (`skill/activation.md`), reference docs (`skill/reference/`)
-- Reference: attributes, triggers, swap, events, server-patterns, validation, security, performance, headers, anti-patterns
+- Reference: attributes, triggers, swap, events, server-patterns, validation, security, performance, headers, anti-patterns, htmx-2-migration, realtime, accessibility, testing
 - Enterprise Strict Version (`ENTERPRISE.SKILL.md`)
 - Express + HTMX Production Demo
 - Real-world patterns
@@ -188,7 +188,11 @@ htmx-skill/
 │       ├── security.md
 │       ├── performance.md
 │       ├── headers.md
-│       └── anti-patterns.md
+│       ├── anti-patterns.md
+│       ├── htmx-2-migration.md
+│       ├── realtime.md
+│       ├── accessibility.md
+│       └── testing.md
 ├── examples/                # Express demo, pattern examples
 ├── tests/                   # Validation tests
 └── .github/workflows/       # CI/CD

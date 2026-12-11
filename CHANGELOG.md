@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+- Reference: htmx 1.x to 2.x migration (`skill/reference/htmx-2-migration.md`)
+- Reference: real-time updates with polling, SSE and WebSockets (`skill/reference/realtime.md`)
+- Reference: accessibility for swapped content (`skill/reference/accessibility.md`)
+- Reference: testing fragment endpoints and swaps (`skill/reference/testing.md`)
+- Validation reference: how to make a 422 response swap in htmx 1.x and 2.x
+- Patterns: bulk update with an out-of-band counter, tabs with browser history
+- Test: every reference file is linked from the skill, and every link resolves
+
+### Fixed
+- `SKILL.md` has the frontmatter Claude needs to load the skill, so `npm test` passes again
+
 ## [1.0.0] - 2026-02-17
 
 ### Added

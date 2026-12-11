@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMX Tabs with History Pattern</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    [role="tablist"] {
+      display: flex;
+      gap: 0.25rem;
+      border-bottom: 2px solid #ddd;
+    }
+    [role="tab"] {
+      padding: 0.75rem 1rem;
+      color: #333;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+    }
+    [role="tab"][aria-selected="true"] {
+      border-bottom-color: #3498db;
+      font-weight: 600;
+    }
+    #tab-panel {
+      padding: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tabs with History Pattern</h1>
+  <p>Each tab is a real link, so it works without JavaScript. <code>hx-push-url</code> keeps the address and
+     the Back button in step, and the server renders the tab list and the panel together.</p>
+
+  <div id="tabs" hx-target="#tabs" hx-swap="outerHTML" hx-push-url="true">
+    <nav role="tablist" aria-label="Account">
+      <a role="tab" href="/account/profile" hx-get="/account/profile" aria-selected="true" aria-controls="tab-panel">Profile</a>
+      <a role="tab" href="/account/billing" hx-get="/account/billing" aria-selected="false" aria-controls="tab-panel">Billing</a>
+      <a role="tab" href="/account/security" hx-get="/account/security" aria-selected="false" aria-controls="tab-panel">Security</a>
+    </nav>
+    <section id="tab-panel" role="tabpanel" tabindex="-1">
+      <h2>Profile</h2>
+      <p>Name, email and avatar.</p>
+    </section>
+  </div>
+
+  <script>
+    // Server endpoint:
+    // GET /account/:tab
+    //
+    // With HX-Request: true, return only the #tabs fragment: the tab list with the new
+    // aria-selected values and the new panel. Without it, return the full page with the
+    // same fragment inside, so a reload or a shared link opens the right tab.
+    //
+    // When the user presses Back, htmx restores the previous #tabs from its history
+    // cache, or requests the URL again with HX-History-Restore-Request: true, which the
+    // server answers with the full page.
+  </script>
+</body>
+</html>
