@@ -36,7 +36,10 @@ function form(fields) {
 test('a full page for a browser, a fragment for htmx', async () => {
   const hub = await startHub();
   try {
-    const full = await (await fetch(`${hub.base}/whats-new`)).text();
+    const res = await fetch(`${hub.base}/whats-new`);
+    assert.equal(res.headers.get('x-powered-by'), null);
+    assert.equal(res.headers.get('vary'), 'HX-Request');
+    const full = await res.text();
     assert.match(full, /<html/);
     assert.match(full, /id="catalog"/);
     const fragment = await (await fetch(`${hub.base}/whats-new`, { headers: HTMX })).text();
@@ -135,6 +138,32 @@ test('a valid contribution is saved, listed out of band and offered as a pull re
     assert.match(saved, /^---\ntitle: Optimistic row delete\ncategory: Pattern\n/);
     const entry = await (await fetch(`${hub.base}/skills/optimistic-row-delete`, { headers: HTMX })).text();
     assert.match(entry, /by Ada/);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('a title saved in the meantime comes back as the form, not an error', async () => {
+  const hub = await startHub();
+  try {
+    const { cookie, token } = await session(hub.base);
+    fs.writeFileSync(path.join(hub.contributionsDir, 'race-condition.md'), 'saved by someone else');
+    const fields = { title: 'Race condition', category: 'Recipe', summary: 'One line', body: 'x'.repeat(50) };
+    const original = fs.readdirSync;
+    fs.readdirSync = (dir, ...rest) => (dir === hub.contributionsDir ? [] : original(dir, ...rest));
+    let res;
+    try {
+      res = await fetch(`${hub.base}/contribute`, {
+        method: 'POST',
+        headers: { ...HTMX, Cookie: cookie, 'X-CSRF-Token': token, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form(fields),
+      });
+    } finally {
+      fs.readdirSync = original;
+    }
+    assert.equal(res.status, 422);
+    assert.match(await res.text(), /already exists/);
+    assert.equal(fs.readFileSync(path.join(hub.contributionsDir, 'race-condition.md'), 'utf-8'), 'saved by someone else');
   } finally {
     await hub.close();
   }

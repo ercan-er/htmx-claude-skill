@@ -14,6 +14,7 @@ const TITLE_MAX = 80;
 const BODY_MIN = 40;
 const BODY_MAX = 20000;
 const AUTHOR_MAX = 60;
+const TITLE_TAKEN = 'A skill with this title already exists. Choose another title.';
 const LEADING_HEADING = /^\s*#\s+.*\n/;
 
 function isHtmx(req) {
@@ -34,7 +35,7 @@ function validateContribution(input, existingSlugs) {
   } else if (slugify(values.title) === '') {
     errors.title = 'Use at least one Latin letter or digit, so the skill gets an address.';
   } else if (existingSlugs.has(slugify(values.title))) {
-    errors.title = 'A skill with this title already exists. Choose another title.';
+    errors.title = TITLE_TAKEN;
   }
   if (!CATEGORIES.includes(values.category)) {
     errors.category = 'Choose a category.';
@@ -67,6 +68,7 @@ function createApp({ root = path.join(__dirname, '..'), contributionsDir = path.
   const whatsNew = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'whats-new.json'), 'utf-8'));
   const catalog = () => loadCatalog({ root, contributionsDir });
 
+  app.disable('x-powered-by');
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
@@ -140,7 +142,15 @@ function createApp({ root = path.join(__dirname, '..'), contributionsDir = path.
     const slug = slugify(values.title);
     const content = contributionFile(values);
     fs.mkdirSync(contributionsDir, { recursive: true });
-    fs.writeFileSync(path.join(contributionsDir, `${slug}.md`), content, { flag: 'wx' });
+    try {
+      fs.writeFileSync(path.join(contributionsDir, `${slug}.md`), content, { flag: 'wx' });
+    } catch (error) {
+      if (error.code !== 'EEXIST') {
+        throw error;
+      }
+      respond(req, res, '_contribute_form', { values, errors: { title: TITLE_TAKEN } }, 422);
+      return;
+    }
     const pullRequestUrl = `${REPOSITORY_URL}/new/main?filename=${encodeURIComponent(`contributions/${slug}.md`)}&value=${encodeURIComponent(content)}`;
     const entries = catalog();
     respond(req, res, '_contribute_done', { slug, title: values.title, pullRequestUrl, entries, total: entries.length, oob: true }, 201);

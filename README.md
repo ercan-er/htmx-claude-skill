@@ -209,7 +209,7 @@ skill teaches: Express renders HTML, htmx swaps fragments, and there is no clien
 npm run hub
 ```
 
-Then open http://localhost:3100.
+Then open http://localhost:3100. Set `PORT` to use another port: `PORT=3217 npm run hub`.
 
 - **Browse:** search every reference, pattern and contributed skill, filtered by category. Each one opens with a
   link the Back button keeps.
