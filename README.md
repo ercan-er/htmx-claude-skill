@@ -200,6 +200,28 @@ htmx-skill/
 
 ---
 
+# Skill Hub
+
+A small web app to browse the skill, read what changed in htmx, and add skills of your own. It is built the way the
+skill teaches: Express renders HTML, htmx swaps fragments, and there is no client-side JavaScript of our own.
+
+```bash
+npm run hub
+```
+
+Then open http://localhost:3100.
+
+- **Browse:** search every reference, pattern and contributed skill, filtered by category. Each one opens with a
+  link the Back button keeps.
+- **What's new:** the htmx 2.0 and 1.9 changes that affect how you write HTMX, each linked to its reference
+  (`hub/data/whats-new.json`).
+- **Add a skill:** write it in Markdown with a live preview. It is saved in `contributions/` and the hub opens a
+  pull request page on GitHub with the file filled in.
+
+Run its tests with `npm run test:hub`.
+
+---
+
 # Testing
 
 Run the test suite:

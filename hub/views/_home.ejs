@@ -1,0 +1,19 @@
+<section class="page">
+  <h1 tabindex="-1" autofocus>Server-driven UI, one skill at a time</h1>
+  <p class="lead">Browse the references and patterns that teach Claude, Cursor and Codex to write HTMX the server-first way.
+     Search on the left, read what changed in htmx, or add a skill of your own.</p>
+
+  <div class="cards">
+    <a class="card" href="/whats-new" hx-get="/whats-new" hx-target="#content" hx-push-url="true">
+      <span class="card-title">What's new in htmx</span>
+      <span>The changes in 2.0 and 1.9 that affect how you write HTMX, each linked to its reference.</span>
+    </a>
+    <a class="card" href="/contribute" hx-get="/contribute" hx-target="#content" hx-push-url="true">
+      <span class="card-title">Add a skill</span>
+      <span>Write a reference, a pattern or a recipe in Markdown, preview it, and open a pull request.</span>
+    </a>
+  </div>
+
+  <h2>Latest changes</h2>
+  <%- include('_news_list', { items: whatsNew }) %>
+</section>
