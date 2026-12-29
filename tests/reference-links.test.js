@@ -2,7 +2,7 @@
 
 /**
  * Reference Link Tests
- * Every reference file the skill points to exists, and every reference file is listed
+ * Every reference file is listed in the skill, and every relative link in the skill resolves
  */
 
 const fs = require('fs');
@@ -16,6 +16,13 @@ function referencedIn(content, pattern) {
   return [...content.matchAll(pattern)].map((match) => match[1]);
 }
 
+/** Relative Markdown links in a file that lead nowhere. */
+function brokenLinks(file) {
+  return referencedIn(fs.readFileSync(file, 'utf-8'), /\]\(([^)\s]+)\)/g)
+    .filter((link) => !/^([a-z][a-z0-9+.-]*:|#)/i.test(link))
+    .filter((link) => !fs.existsSync(path.join(path.dirname(file), link.split('#')[0])));
+}
+
 function main() {
   console.log('Running reference link tests...\n');
 
@@ -23,8 +30,8 @@ function main() {
   const index = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf-8');
   const onDisk = fs.readdirSync(REFERENCE_DIR).filter((name) => name.endsWith('.md')).sort();
 
-  const fromSkills = referencedIn(skills, /reference\/([a-z0-9-]+\.md)/g);
-  const fromIndex = referencedIn(index, /skill\/reference\/([a-z0-9-]+\.md)/g);
+  const fromSkills = referencedIn(skills, /reference\/([^\s/)]+\.md)/g);
+  const fromIndex = referencedIn(index, /\]\(skill\/reference\/([^\s/)]+\.md)\)/g);
 
   let allPassed = true;
   for (const [source, names] of [['skill/skills.md', fromSkills], ['SKILL.md', fromIndex]]) {
@@ -39,6 +46,14 @@ function main() {
         console.error(`❌ reference/${name} is not listed in ${source}`);
         allPassed = false;
       }
+    }
+  }
+
+  const files = [path.join(ROOT, 'SKILL.md'), path.join(SKILL_DIR, 'skills.md'), ...onDisk.map((name) => path.join(REFERENCE_DIR, name))];
+  for (const file of files) {
+    for (const link of brokenLinks(file)) {
+      console.error(`❌ ${path.relative(ROOT, file)} has a broken link: ${link}`);
+      allPassed = false;
     }
   }
 
