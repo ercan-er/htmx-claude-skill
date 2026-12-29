@@ -1,6 +1,8 @@
 <div id="catalog" class="catalog"<% if (typeof oob !== 'undefined' && oob) { %> hx-swap-oob="true"<% } %>>
   <p class="count" aria-live="polite"><%= entries.length %> of <%= total %> skills</p>
-  <% if (entries.length === 0) { %>
+  <% if (entries.length === 0 && !q) { %>
+    <p class="empty">No skills in this category yet. <a href="/contribute" hx-get="/contribute" hx-target="#content" hx-push-url="true">Add the first one</a>.</p>
+  <% } else if (entries.length === 0) { %>
     <p class="empty">Nothing matches "<%= q %>". Try another word, or <a href="/contribute" hx-get="/contribute" hx-target="#content" hx-push-url="true">add it yourself</a>.</p>
   <% } else { %>
     <ul hx-target="#content" hx-push-url="true">

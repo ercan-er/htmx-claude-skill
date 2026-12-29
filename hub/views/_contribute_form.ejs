@@ -4,6 +4,8 @@
   <p class="lead">Share a reference, a pattern or a recipe. It is saved here at once, and you can open a pull request to add it to the skill for everyone.</p>
   <input type="hidden" name="<%= csrfField %>" value="<%= csrfToken %>">
 
+  <% if (errors.form) { %><p class="error" role="alert"><%= errors.form %></p><% } %>
+
   <% const field = (name) => errors[name] ? `aria-invalid="true" aria-describedby="${name}-error"` : ''; %>
   <div class="grid">
     <label>

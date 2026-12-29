@@ -209,14 +209,15 @@ skill teaches: Express renders HTML, htmx swaps fragments, and there is no clien
 npm run hub
 ```
 
-Then open http://localhost:3100. Set `PORT` to use another port: `PORT=3217 npm run hub`.
+Then open http://localhost:3100. It needs Node 22.12 or newer. Set `PORT` to use another port: `PORT=3217 npm run hub`.
+The hub writes files and has no sign-in, so it only answers on this computer; `HOST=0.0.0.0` opens it to the network.
 
 - **Browse:** search every reference, pattern and contributed skill, filtered by category. Each one opens with a
   link the Back button keeps.
 - **What's new:** the htmx 2.0 and 1.9 changes that affect how you write HTMX, each linked to its reference
   (`hub/data/whats-new.json`).
 - **Add a skill:** write it in Markdown with a live preview. It is saved in `contributions/` and the hub opens a
-  pull request page on GitHub with the file filled in.
+  pull request page on GitHub with the file filled in, or with the text to copy when it is too long for a link.
 
 Run its tests with `npm run test:hub`.
 

@@ -8,5 +8,9 @@
     <p>The full example, ready to copy:</p>
     <pre><code><%= entry.body %></code></pre>
   <% } %>
-  <p class="source"><a href="<%= repositoryUrl %>/blob/main/<%= entry.source %>">View <%= entry.source %> on GitHub</a></p>
+  <% if (entry.contributed) { %>
+    <p class="source">Saved in <%= entry.source %></p>
+  <% } else { %>
+    <p class="source"><a href="<%= repositoryUrl %>/blob/main/<%= entry.source %>">View <%= entry.source %> on GitHub</a></p>
+  <% } %>
 </article>

@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HTMX Skill Hub</title>
-  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "(403|404|422)", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
-  <script src="https://unpkg.com/htmx.org@2.0.11"></script>
+  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "(403|404|422|503)", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
+  <script src="https://unpkg.com/htmx.org@2.0.11/dist/htmx.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="/hub.css">
 </head>
 <body hx-headers='{"X-CSRF-Token": "<%= csrfToken %>"}'>

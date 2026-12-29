@@ -38,7 +38,7 @@ test('a full page for a browser, a fragment for htmx', async () => {
   try {
     const res = await fetch(`${hub.base}/whats-new`);
     assert.equal(res.headers.get('x-powered-by'), null);
-    assert.equal(res.headers.get('vary'), 'HX-Request');
+    assert.equal(res.headers.get('vary'), 'HX-Request, HX-History-Restore-Request');
     const full = await res.text();
     assert.match(full, /<html/);
     assert.match(full, /id="catalog"/);
@@ -173,4 +173,122 @@ test('the Markdown preview drops anything executable', () => {
   const html = renderMarkdown('# Hi\n\n<script>alert(1)</script>\n\n[x](javascript:alert(1)) <img src=x onerror=alert(1)>');
   assert.match(html, /<h1>Hi<\/h1>/);
   assert.doesNotMatch(html, /<script|javascript:|onerror/);
+});
+
+/** Posts a contribution that is valid apart from the fields given. */
+async function contribute(hub, fields, headers = {}) {
+  const { cookie, token } = await session(hub.base);
+  return fetch(`${hub.base}/contribute`, {
+    method: 'POST',
+    headers: { ...HTMX, Cookie: cookie, 'X-CSRF-Token': token, 'Content-Type': 'application/x-www-form-urlencoded', ...headers },
+    body: form({ title: 'A valid title', category: 'Recipe', summary: 'One line', body: 'x'.repeat(50), ...fields }),
+  });
+}
+
+test('a title cannot add frontmatter lines or take the README name', async () => {
+  const hub = await startHub();
+  try {
+    const injected = await contribute(hub, { title: 'Abcd\nauthor: Mallory' });
+    assert.equal(injected.status, 422);
+    assert.match(await injected.text(), /Keep the title on one line/);
+    const reserved = await contribute(hub, { title: 'README' });
+    assert.equal(reserved.status, 422);
+    assert.match(await reserved.text(), /reserved/);
+    assert.deepEqual(fs.readdirSync(hub.contributionsDir), []);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('a failed save comes back as the form with the input kept, and leaves no file', async (t) => {
+  const hub = await startHub();
+  try {
+    t.mock.method(console, 'error', () => {});
+    const original = fs.writeFileSync;
+    t.mock.method(fs, 'writeFileSync', (file, ...rest) => {
+      if (typeof file === 'number') {
+        original(file, 'half of the');
+        throw Object.assign(new Error('no space left on device'), { code: 'ENOSPC' });
+      }
+      return original(file, ...rest);
+    });
+    const res = await contribute(hub, { title: 'Disk is full' });
+    assert.equal(res.status, 503);
+    const html = await res.text();
+    assert.match(html, /could not be saved/);
+    assert.match(html, /value="Disk is full"/);
+    assert.doesNotMatch(html, /no space left/);
+    assert.deepEqual(fs.readdirSync(hub.contributionsDir), []);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('a long skill in any alphabet is saved, and its text is shown to copy', async () => {
+  const hub = await startHub();
+  try {
+    const res = await contribute(hub, { title: 'Long skill', body: 'ğ'.repeat(20000) });
+    assert.equal(res.status, 201);
+    const html = await res.text();
+    const url = /href="(https:[^"]*new\/main[^"]*)"/.exec(html)[1];
+    assert.ok(url.length < 6000);
+    assert.doesNotMatch(url, /value=/);
+    assert.match(html, /<pre[^>]*><code>---\ntitle: Long skill/);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('a malformed cookie or token is handled, without a stack trace', async () => {
+  const hub = await startHub();
+  try {
+    const page = await fetch(`${hub.base}/`, { headers: { Cookie: 'hub_csrf=%' } });
+    assert.equal(page.status, 200);
+    const token = await contribute(hub, {}, { 'X-CSRF-Token': '\u00e9'.repeat(64) });
+    assert.equal(token.status, 403);
+    const address = await fetch(`${hub.base}/skills/%`);
+    assert.equal(address.status, 400);
+    assert.doesNotMatch(await address.text(), /URIError|node_modules/);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('links between references open in the hub, other links stay', async () => {
+  const hub = await startHub();
+  try {
+    const entry = await (await fetch(`${hub.base}/skills/htmx-2-migration`, { headers: HTMX })).text();
+    const links = [...entry.matchAll(/href="(\/skills\/[^"]+)"/g)].map((m) => m[1]);
+    assert.ok(links.includes('/skills/realtime') && links.includes('/skills/validation'));
+    for (const link of links) {
+      assert.equal((await fetch(hub.base + link)).status, 200);
+    }
+  } finally {
+    await hub.close();
+  }
+  assert.match(renderMarkdown('[a](../skill/reference/realtime.md#sse)'), /href="\/skills\/realtime#sse"/);
+  assert.match(renderMarkdown('[a](https://example.com/x.md)'), /href="https:\/\/example\.com\/x\.md"/);
+});
+
+test('a contribution saved with Windows line endings keeps its details, and is not linked to GitHub', async () => {
+  const hub = await startHub();
+  try {
+    fs.writeFileSync(path.join(hub.contributionsDir, 'windows.md'), '---\r\ntitle: From Windows\r\nauthor: Ada\r\n---\r\nText');
+    const entry = await (await fetch(`${hub.base}/skills/windows`, { headers: HTMX })).text();
+    assert.match(entry, /<h1[^>]*>From Windows<\/h1>/);
+    assert.match(entry, /by Ada/);
+    assert.doesNotMatch(entry, /blob\/main/);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('an empty category says so', async () => {
+  const hub = await startHub();
+  try {
+    const html = await (await fetch(`${hub.base}/search?category=Recipe`, { headers: HTMX })).text();
+    assert.match(html, /No skills in this category yet/);
+  } finally {
+    await hub.close();
+  }
 });
