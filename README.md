@@ -58,15 +58,6 @@ tool for canvas or WebGL work, offline-first apps and interfaces with heavy clie
 
 ### Claude Code
 
-Install it as a plugin, inside Claude Code:
-
-```
-/plugin marketplace add ercan-er/htmx-claude-skill
-/plugin install htmx-expert@htmx-claude-skill
-```
-
-Or clone it as a personal skill:
-
 ```bash
 git clone https://github.com/ercan-er/htmx-claude-skill.git ~/.claude/skills/htmx-expert
 ```
@@ -163,12 +154,11 @@ Then open http://localhost:3100. It needs Node 22.12 or newer.
 ```
 SKILL.md              Entry point: which reference to open for which task
 ENTERPRISE.SKILL.md   Guide for large applications
-.claude-plugin/       Claude Code plugin and marketplace manifests
 skill/                Core rules, activation conditions and references
 examples/             Patterns and the Express demo
 contributions/        Skills added by the community
 hub/                  The Skill Hub web app
-tests/                Checks for the skill files, examples, links and plugin manifests
+tests/                Checks for the skill files, examples and links
 ```
 
 ```bash
