@@ -21,20 +21,26 @@ const RESERVED_SLUGS = new Set(['readme']);
 const TITLE_TAKEN = 'A skill with this title already exists. Choose another title.';
 const TITLE_RESERVED = 'This title is reserved. Choose another title.';
 const SAVE_FAILED = 'The skill could not be saved. Your text is still here: check that the contributions folder is writable, then try again.';
+const FORM_EXPIRED = 'This page had expired, so nothing was saved. Your text is still here: save again.';
+const SITE_TITLE = 'HTMX Skill Hub';
 const LEADING_HEADING = /^\s*#\s+.*\n/;
 
 function isHtmx(req) {
   return req.get('HX-Request') === 'true' && req.get('HX-History-Restore-Request') !== 'true';
 }
 
-function validateContribution(input, existingSlugs) {
-  const values = {
+function contributionValues(input) {
+  return {
     title: String(input.title || '').trim(),
     category: String(input.category || ''),
     summary: String(input.summary || '').trim(),
     author: String(input.author || '').trim(),
     body: String(input.body || '').replace(/\r\n/g, '\n').trim(),
   };
+}
+
+function validateContribution(input, existingSlugs) {
+  const values = contributionValues(input);
   const errors = {};
   if (values.title.length < TITLE_MIN || values.title.length > TITLE_MAX) {
     errors.title = `Use ${TITLE_MIN} to ${TITLE_MAX} characters.`;
@@ -113,15 +119,20 @@ function createApp({ root = path.join(__dirname, '..'), contributionsDir = path.
     next();
   });
 
-  /** A fragment for htmx, else the full page around it. */
-  function respond(req, res, view, locals, status = 200) {
+  /** A fragment for htmx, else the full page around it. Both carry the title, which htmx puts on the tab. */
+  function respond(req, res, view, { title, ...locals }, status = 200) {
+    const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
     res.status(status);
     if (isHtmx(req)) {
-      res.render(view, locals);
+      res.render('_fragment', { ...locals, pageTitle, view });
       return;
     }
     const entries = catalog();
-    res.render('layout', { ...locals, oob: false, view, entries, q: '', category: '', total: entries.length });
+    res.render('layout', { ...locals, pageTitle, oob: false, view, entries, q: '', category: '', total: entries.length });
+  }
+
+  function respondForm(req, res, values, errors, status) {
+    respond(req, res, '_contribute_form', { title: 'Add a skill', values, errors }, status);
   }
 
   app.get('/', (req, res) => {
@@ -137,37 +148,42 @@ function createApp({ root = path.join(__dirname, '..'), contributionsDir = path.
       res.render('_catalog', { entries, q, total: all.length });
       return;
     }
-    res.render('layout', { view: '_home', whatsNew: whatsNew.slice(0, 3), entries, q, category, total: all.length });
+    const pageTitle = q ? `Search: ${q} · ${SITE_TITLE}` : SITE_TITLE;
+    res.render('layout', { pageTitle, view: '_home', whatsNew: whatsNew.slice(0, 3), entries, q, category, total: all.length });
   });
 
   app.get('/skills/:slug', (req, res) => {
     const entry = catalog().find((e) => e.slug === req.params.slug);
     if (!entry) {
-      respond(req, res, '_not_found', {}, 404);
+      respond(req, res, '_not_found', { title: 'Not found' }, 404);
       return;
     }
     const html = entry.kind === 'markdown' ? renderMarkdown(entry.body.replace(LEADING_HEADING, '')) : null;
-    respond(req, res, '_entry', { entry, html });
+    respond(req, res, '_entry', { title: entry.title, entry, html });
   });
 
   app.get('/whats-new', (req, res) => {
-    respond(req, res, '_whats_new', { whatsNew });
+    respond(req, res, '_whats_new', { title: "What's new", whatsNew });
   });
 
   app.get('/contribute', (req, res) => {
-    respond(req, res, '_contribute_form', { values: { category: 'Recipe' }, errors: {} });
+    respondForm(req, res, { category: 'Recipe' }, {});
   });
 
-  app.post('/contribute/preview', requireToken, (req, res) => {
+  const previewExpired = (req, res) => {
+    res.status(403).send('<p class="error">The preview stopped because this page expired. Save to continue: your text is kept.</p>');
+  };
+  app.post('/contribute/preview', requireToken(previewExpired), (req, res) => {
     const body = String(req.body.body || '').slice(0, BODY_MAX);
     res.render('_preview', { html: body.trim() ? renderMarkdown(body) : '' });
   });
 
-  app.post('/contribute', requireToken, (req, res) => {
+  const formExpired = (req, res) => respondForm(req, res, contributionValues(req.body), { form: FORM_EXPIRED }, 403);
+  app.post('/contribute', requireToken(formExpired), (req, res) => {
     const existing = new Set(catalog().flatMap((e) => [e.slug, slugify(e.title)]));
     const { values, errors } = validateContribution(req.body, existing);
     if (Object.keys(errors).length > 0) {
-      respond(req, res, '_contribute_form', { values, errors }, 422);
+      respondForm(req, res, values, errors, 422);
       return;
     }
     const slug = slugify(values.title);
@@ -176,20 +192,20 @@ function createApp({ root = path.join(__dirname, '..'), contributionsDir = path.
       saveNewFile(path.join(contributionsDir, `${slug}.md`), content);
     } catch (error) {
       if (error.code === 'EEXIST') {
-        respond(req, res, '_contribute_form', { values, errors: { title: TITLE_TAKEN } }, 422);
+        respondForm(req, res, values, { title: TITLE_TAKEN }, 422);
         return;
       }
       console.error(error);
-      respond(req, res, '_contribute_form', { values, errors: { form: SAVE_FAILED } }, 503);
+      respondForm(req, res, values, { form: SAVE_FAILED }, 503);
       return;
     }
     const pullRequest = pullRequestLink(slug, content);
     const entries = catalog();
-    respond(req, res, '_contribute_done', { slug, title: values.title, content, pullRequest, entries, total: entries.length, oob: true }, 201);
+    respond(req, res, '_contribute_done', { title: `Saved: ${values.title}`, slug, name: values.title, content, pullRequest, entries, total: entries.length, oob: true }, 201);
   });
 
   app.use((req, res) => {
-    respond(req, res, '_not_found', {}, 404);
+    respond(req, res, '_not_found', { title: 'Not found' }, 404);
   });
 
   // Express reads the four parameters as an error handler; its default one shows the stack trace.

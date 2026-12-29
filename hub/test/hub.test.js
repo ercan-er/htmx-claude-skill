@@ -71,7 +71,11 @@ test('a reference renders as HTML and an unknown slug is a 404', async () => {
   try {
     const entry = await (await fetch(`${hub.base}/skills/realtime`, { headers: HTMX })).text();
     assert.match(entry, /<h2>Server-Sent Events<\/h2>/);
-    assert.equal(entry.match(/Real-time Updates/g).length, 1);
+    assert.match(entry, /<title>Real-time Updates · HTMX Skill Hub<\/title>/);
+    assert.equal(entry.match(/Real-time Updates<\/h1>/g).length, 1);
+    const full = await (await fetch(`${hub.base}/skills/realtime`)).text();
+    assert.equal(full.match(/<title>/g).length, 1);
+    assert.match(full, /<title>Real-time Updates · HTMX Skill Hub<\/title>/);
     const missing = await fetch(`${hub.base}/skills/nope`, { headers: HTMX });
     assert.equal(missing.status, 404);
   } finally {
@@ -288,6 +292,29 @@ test('an empty category says so', async () => {
   try {
     const html = await (await fetch(`${hub.base}/search?category=Recipe`, { headers: HTMX })).text();
     assert.match(html, /No skills in this category yet/);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('an expired token returns the form with the input kept, and saving again works', async () => {
+  const hub = await startHub();
+  try {
+    const fields = { title: 'Kept after expiry', category: 'Pattern', summary: 'One line', body: 'x'.repeat(50) };
+    const post = (headers) => fetch(`${hub.base}/contribute`, {
+      method: 'POST',
+      headers: { ...HTMX, 'Content-Type': 'application/x-www-form-urlencoded', ...headers },
+      body: form(fields),
+    });
+    const expired = await post({ 'X-CSRF-Token': 'a'.repeat(64) });
+    assert.equal(expired.status, 403);
+    const html = await expired.text();
+    assert.match(html, /value="Kept after expiry"/);
+    assert.match(html, /Your text is still here/);
+    assert.deepEqual(fs.readdirSync(hub.contributionsDir), []);
+    const cookie = expired.headers.get('set-cookie').split(';')[0];
+    const token = /"X-CSRF-Token": "([a-f0-9]{64})"/.exec(html)[1];
+    assert.equal((await post({ Cookie: cookie, 'X-CSRF-Token': token })).status, 201);
   } finally {
     await hub.close();
   }

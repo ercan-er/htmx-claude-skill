@@ -203,7 +203,8 @@ htmx-skill/
 # Skill Hub
 
 A small web app to browse the skill, read what changed in htmx, and add skills of your own. It is built the way the
-skill teaches: Express renders HTML, htmx swaps fragments, and there is no client-side JavaScript of our own.
+skill teaches: Express renders HTML, htmx swaps fragments, and the only client-side JavaScript of our own is one `hx-on`
+handler that keeps typed text when you press Back.
 
 ```bash
 npm run hub

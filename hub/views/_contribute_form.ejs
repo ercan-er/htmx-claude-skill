@@ -1,5 +1,6 @@
 <form id="contribute-form" class="page contribute" action="/contribute" method="post"
-      hx-post="/contribute" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt">
+      hx-post="/contribute" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt"
+      hx-headers='{"X-CSRF-Token": "<%= csrfToken %>"}'>
   <h1 tabindex="-1" autofocus>Add a skill</h1>
   <p class="lead">Share a reference, a pattern or a recipe. It is saved here at once, and you can open a pull request to add it to the skill for everyone.</p>
   <input type="hidden" name="<%= csrfField %>" value="<%= csrfToken %>">

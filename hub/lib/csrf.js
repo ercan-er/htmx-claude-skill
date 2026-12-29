@@ -33,15 +33,17 @@ function sameToken(expected, sent) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/** Refuses a write whose header or form field does not match the cookie. */
-function requireToken(req, res, next) {
-  const expected = readCookie(req, COOKIE);
-  const sent = req.get(HEADER) || (req.body && req.body[FIELD]);
-  if (!expected || typeof sent !== 'string' || !sameToken(expected, sent)) {
-    res.status(403).send('<p class="error">This form expired. Reload the page and try again.</p>');
-    return;
-  }
-  next();
+/** Stops a write whose header or form field does not match the cookie, and lets `reject` answer it. */
+function requireToken(reject) {
+  return (req, res, next) => {
+    const expected = readCookie(req, COOKIE);
+    const sent = req.get(HEADER) || (req.body && req.body[FIELD]);
+    if (!expected || typeof sent !== 'string' || !sameToken(expected, sent)) {
+      reject(req, res);
+      return;
+    }
+    next();
+  };
 }
 
 module.exports = { issueToken, requireToken, CSRF_FIELD: FIELD };
