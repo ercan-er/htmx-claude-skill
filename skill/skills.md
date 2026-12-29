@@ -37,6 +37,8 @@ If a solution mimics SPA architecture, warn immediately.
 8. Always mention CSRF protection.
 9. Avoid unnecessary polling.
 10. Never rebuild DOM with client JS.
+11. Make swapped content accessible: live regions and focus.
+12. Know the htmx major version before writing attributes.
 
 ---
 
@@ -68,3 +70,7 @@ Consult detailed guidance in:
 - reference/performance.md
 - reference/headers.md
 - reference/anti-patterns.md
+- reference/htmx-2-migration.md
+- reference/realtime.md
+- reference/accessibility.md
+- reference/testing.md

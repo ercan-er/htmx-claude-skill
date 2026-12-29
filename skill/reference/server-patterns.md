@@ -11,6 +11,9 @@ Else:
 
 Never return full HTML layout for HTMX request unless intentional.
 
+The exception is `HX-History-Restore-Request: true`. htmx sends it with `HX-Request` when the user presses Back and the page
+is not in its history cache. Return the full layout for it.
+
 # Fragment Architecture
 
 /templates

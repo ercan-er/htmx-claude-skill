@@ -78,7 +78,9 @@ function validatePatterns() {
     'infinite-scroll.html',
     'inline-edit.html',
     'modal.html',
-    'live-search.html'
+    'live-search.html',
+    'bulk-update.html',
+    'tabs-history.html'
   ];
   
   let allValid = true;

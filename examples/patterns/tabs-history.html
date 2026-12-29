@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMX Tabs with History Pattern</title>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      border-bottom: 2px solid #ddd;
+    }
+    .tabs a {
+      padding: 0.75rem 1rem;
+      color: #333;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tabs a[aria-current="page"] {
+      border-bottom-color: #3498db;
+      font-weight: 600;
+    }
+    #tab-panel {
+      padding: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tabs with History Pattern</h1>
+  <p>Each tab is a real link, so it works without JavaScript. <code>hx-push-url</code> keeps the address and
+     the Back button in step, and the server renders the tab list and the panel together.</p>
+
+  <div id="tabs" hx-target="#tabs" hx-swap="outerHTML" hx-push-url="true">
+    <nav class="tabs" aria-label="Account">
+      <a id="tab-profile" href="/account/profile" hx-get="/account/profile" aria-current="page">Profile</a>
+      <a id="tab-billing" href="/account/billing" hx-get="/account/billing">Billing</a>
+      <a id="tab-security" href="/account/security" hx-get="/account/security">Security</a>
+    </nav>
+    <section id="tab-panel">
+      <h2>Profile</h2>
+      <p>Name, email and avatar.</p>
+    </section>
+  </div>
+
+  <script>
+    // Server endpoint:
+    // GET /account/:tab
+    //
+    // With HX-Request: true, return only the #tabs fragment: the links with
+    // aria-current="page" on the open one, and the new panel. Without it, return the full page with the
+    // same fragment inside, so a reload or a shared link opens the right tab.
+    //
+    // Each tab has its own address, so these are navigation links, not role="tab", which
+    // promises arrow-key movement. The ids let htmx keep focus on the link after the swap.
+    //
+    // When the user presses Back, htmx restores the previous #tabs from its history
+    // cache, or requests the URL again with HX-History-Restore-Request: true, which the
+    // server answers with the full page.
+  </script>
+</body>
+</html>
