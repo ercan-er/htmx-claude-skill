@@ -12,19 +12,19 @@
       margin: 0 auto;
       padding: 2rem;
     }
-    [role="tablist"] {
+    .tabs {
       display: flex;
       gap: 0.25rem;
       border-bottom: 2px solid #ddd;
     }
-    [role="tab"] {
+    .tabs a {
       padding: 0.75rem 1rem;
       color: #333;
       text-decoration: none;
       border-bottom: 2px solid transparent;
       margin-bottom: -2px;
     }
-    [role="tab"][aria-selected="true"] {
+    .tabs a[aria-current="page"] {
       border-bottom-color: #3498db;
       font-weight: 600;
     }
@@ -39,12 +39,12 @@
      the Back button in step, and the server renders the tab list and the panel together.</p>
 
   <div id="tabs" hx-target="#tabs" hx-swap="outerHTML" hx-push-url="true">
-    <nav role="tablist" aria-label="Account">
-      <a role="tab" href="/account/profile" hx-get="/account/profile" aria-selected="true" aria-controls="tab-panel">Profile</a>
-      <a role="tab" href="/account/billing" hx-get="/account/billing" aria-selected="false" aria-controls="tab-panel">Billing</a>
-      <a role="tab" href="/account/security" hx-get="/account/security" aria-selected="false" aria-controls="tab-panel">Security</a>
+    <nav class="tabs" aria-label="Account">
+      <a id="tab-profile" href="/account/profile" hx-get="/account/profile" aria-current="page">Profile</a>
+      <a id="tab-billing" href="/account/billing" hx-get="/account/billing">Billing</a>
+      <a id="tab-security" href="/account/security" hx-get="/account/security">Security</a>
     </nav>
-    <section id="tab-panel" role="tabpanel" tabindex="-1">
+    <section id="tab-panel">
       <h2>Profile</h2>
       <p>Name, email and avatar.</p>
     </section>
@@ -54,9 +54,12 @@
     // Server endpoint:
     // GET /account/:tab
     //
-    // With HX-Request: true, return only the #tabs fragment: the tab list with the new
-    // aria-selected values and the new panel. Without it, return the full page with the
+    // With HX-Request: true, return only the #tabs fragment: the links with
+    // aria-current="page" on the open one, and the new panel. Without it, return the full page with the
     // same fragment inside, so a reload or a shared link opens the right tab.
+    //
+    // Each tab has its own address, so these are navigation links, not role="tab", which
+    // promises arrow-key movement. The ids let htmx keep focus on the link after the swap.
     //
     // When the user presses Back, htmx restores the previous #tabs from its history
     // cache, or requests the URL again with HX-History-Restore-Request: true, which the

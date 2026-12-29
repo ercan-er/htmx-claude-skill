@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HTMX Bulk Update Pattern</title>
+  <!-- htmx 1.x needs this to read a response that starts with <tbody> and has out-of-band elements after it. 2.x always works this way. -->
+  <meta name="htmx-config" content='{"useTemplateFragments": true}'>
   <script src="https://unpkg.com/htmx.org@1.9.10"></script>
   <style>
     body {
@@ -37,7 +39,7 @@
   <p>Select rows and change them in one request. The server returns the updated rows, and the counter is
      updated out of band with <code>hx-swap-oob</code>, with no client-side state.</p>
 
-  <form id="bulk-form" hx-target="#users" hx-swap="outerHTML" hx-disabled-elt="find button">
+  <form id="bulk-form" hx-target="#users" hx-swap="outerHTML" hx-disabled-elt="#bulk-form button">
     <div class="toolbar">
       <button type="submit" hx-post="/users/activate">Activate</button>
       <button type="submit" hx-post="/users/deactivate">Deactivate</button>
@@ -75,10 +77,11 @@
     //   <tr>...Linus... Active</tr>
     // </tbody>
     // <strong id="active-count" hx-swap-oob="true">2</strong>
-    // <div id="status" hx-swap-oob="true">2 users activated</div>
+    // <div id="status" hx-swap-oob="innerHTML">2 users activated</div>
     //
     // The rows are re-rendered by the server, the checkboxes come back cleared,
-    // and the counter and the announcement change in the same response.
+    // and the counter and the announcement change in the same response. The status uses
+    // innerHTML so the live region itself stays on the page and keeps announcing.
   </script>
 </body>
 </html>

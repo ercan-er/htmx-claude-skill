@@ -28,5 +28,9 @@ Pin the version you test against:
 3. Check every `hx-delete` endpoint reads its parameters from the query string.
 4. Check any request to another origin; keep `selfRequestsOnly` on unless you must.
 5. If too much breaks at once, load the `htmx-1-compat` extension and remove it piece by piece.
+   While it is loaded, it undoes two of the changes above:
+   - DELETE parameters go in the body again, so the server must read them there, not as in step 3.
+   - `htmx.config.selfRequestsOnly` is `false`, so cross-origin requests are allowed. Set it back to `true` after the
+     extension loads, unless you need them.
 
 Do not mix 1.x and 2.x extensions: an extension is written for one major version.
