@@ -64,7 +64,7 @@ function patternEntries(root) {
       kind: 'pattern',
       category: 'Pattern',
       title: title.trim(),
-      summary: intro.slice(0, SUMMARY_MAX),
+      summary: intro,
       body: html,
       source: `examples/patterns/${name}`,
     };

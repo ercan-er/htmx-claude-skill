@@ -70,7 +70,7 @@ test('a reference renders as HTML and an unknown slug is a 404', async () => {
   const hub = await startHub();
   try {
     const entry = await (await fetch(`${hub.base}/skills/realtime`, { headers: HTMX })).text();
-    assert.match(entry, /<h2>Server-Sent Events<\/h2>/);
+    assert.match(entry, /<h2 id="server-sent-events">Server-Sent Events<\/h2>/);
     assert.match(entry, /<title>Real-time Updates · HTMX Skill Hub<\/title>/);
     assert.equal(entry.match(/Real-time Updates<\/h1>/g).length, 1);
     const full = await (await fetch(`${hub.base}/skills/realtime`)).text();
@@ -135,7 +135,8 @@ test('a valid contribution is saved, listed out of band and offered as a pull re
     });
     assert.equal(res.status, 201);
     const html = await res.text();
-    assert.match(html, /hx-swap-oob="true"/);
+    assert.match(html, /<div id="catalog"[^>]* hx-swap-oob="true"/);
+    assert.match(html, /<form id="search"[^>]* hx-swap-oob="true"/);
     assert.match(html, /Optimistic row delete/);
     assert.match(html, /new\/main\?filename=contributions%2Foptimistic-row-delete\.md/);
     const saved = fs.readFileSync(path.join(hub.contributionsDir, 'optimistic-row-delete.md'), 'utf-8');
@@ -175,7 +176,7 @@ test('a title saved in the meantime comes back as the form, not an error', async
 
 test('the Markdown preview drops anything executable', () => {
   const html = renderMarkdown('# Hi\n\n<script>alert(1)</script>\n\n[x](javascript:alert(1)) <img src=x onerror=alert(1)>');
-  assert.match(html, /<h1>Hi<\/h1>/);
+  assert.match(html, /<h1 id="hi">Hi<\/h1>/);
   assert.doesNotMatch(html, /<script|javascript:|onerror/);
 });
 
@@ -318,4 +319,23 @@ test('an expired token returns the form with the input kept, and saving again wo
   } finally {
     await hub.close();
   }
+});
+
+test('a pattern page shows its whole intro', async () => {
+  const hub = await startHub();
+  try {
+    const entry = await (await fetch(`${hub.base}/skills/pattern-bulk-update`, { headers: HTMX })).text();
+    assert.match(entry, /with no client-side state\.<\/p>/);
+  } finally {
+    await hub.close();
+  }
+});
+
+test('headings get the ids GitHub gives them, and nothing else slips in', () => {
+  const html = renderMarkdown('## Ayrıntılar ve `hx-swap`\n\n## Ayrıntılar ve `hx-swap`\n\n## Q & A: `<div>`\n\n<h2 onclick="x()">Raw</h2>');
+  assert.match(html, /<h2 id="ayrıntılar-ve-hx-swap">/);
+  assert.match(html, /<h2 id="ayrıntılar-ve-hx-swap-1">/);
+  assert.match(html, /<h2 id="q--a-div">/);
+  assert.match(html, /<h2>Raw<\/h2>/);
+  assert.match(renderMarkdown('## Again'), /<h2 id="again">/);
 });

@@ -1,0 +1,13 @@
+<form id="search" class="search"<% if (oob) { %> hx-swap-oob="true"<% } %> action="/search" method="get" role="search"
+      hx-get="/search" hx-target="#catalog" hx-swap="outerHTML"
+      hx-trigger="input delay:250ms, change[target.tagName==='SELECT'], submit">
+  <label class="sr-only" for="q">Search skills</label>
+  <input id="q" type="search" name="q" value="<%= q %>" placeholder="Search skills, e.g. sse" autocomplete="off">
+  <label class="sr-only" for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">All categories</option>
+    <% categories.forEach((c) => { %>
+      <option value="<%= c %>" <%= category === c ? 'selected' : '' %>><%= c %></option>
+    <% }); %>
+  </select>
+</form>

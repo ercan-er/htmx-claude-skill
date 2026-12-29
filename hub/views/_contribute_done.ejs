@@ -8,4 +8,5 @@
   </p>
   <% if (!pullRequest.prefilled) { %><div class="markdown"><pre tabindex="0" aria-label="The file to copy"><code><%= content %></code></pre></div><% } %>
 </section>
-<% if (oob) { %><%- include('_catalog', { entries, q: '', total, oob: true }) %><% } %>
+<%# The list comes back whole, with the new skill in it, so the search goes back to empty with it. %>
+<% if (oob) { %><%- include('_search', { q: '', category: '', oob: true }) %><%- include('_catalog', { entries, q: '', total, oob: true }) %><% } %>
