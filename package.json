@@ -4,7 +4,6 @@
   "description": "Modular HTMX expert skill v2 for Claude, Cursor, and Codex. Enforces HTML-over-the-wire, fragment rendering, server-driven UI, and production patterns.",
   "main": "SKILL.md",
   "files": [
-    ".claude-plugin/**/*",
     "SKILL.md",
     "ENTERPRISE.SKILL.md",
     "skill/**/*",
@@ -15,7 +14,7 @@
     "tests/**/*"
   ],
   "scripts": {
-    "test": "node tests/skill-validation.test.js && node tests/examples.test.js && node tests/reference-links.test.js && node tests/plugin-manifest.test.js",
+    "test": "node tests/skill-validation.test.js && node tests/examples.test.js && node tests/reference-links.test.js",
     "validate": "node tests/skill-validation.test.js",
     "examples": "node tests/examples.test.js",
     "links": "node tests/reference-links.test.js",
