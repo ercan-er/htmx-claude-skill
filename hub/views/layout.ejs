@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= pageTitle %></title>
-  <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "(403|404|422|503)", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
+  <meta name="htmx-config" content='{"scrollIntoViewOnBoost": false, "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "(403|404|422|503)", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
   <script src="https://unpkg.com/htmx.org@2.0.11/dist/htmx.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="/hub.css">
 </head>
+<%# Links inside the hub use hx-boost, not hx-get: htmx leaves Ctrl and Cmd clicks on boosted links to the browser. %>
 <%# htmx keeps a copy of the page's HTML for Back, which leaves out what was typed. This writes it into the HTML first. %>
 <body hx-on::before-history-save="
   for (const field of this.querySelectorAll('input, select, textarea')) {
@@ -15,12 +16,12 @@
     else if (field.tagName === 'TEXTAREA') field.textContent = field.value;
     else field.setAttribute('value', field.value);
   }">
-  <header class="topbar">
-    <a class="brand" href="/" hx-get="/" hx-target="#content" hx-push-url="true">HTMX Skill Hub</a>
-    <nav aria-label="Main" hx-target="#content" hx-push-url="true">
-      <a href="/" hx-get="/">Browse</a>
-      <a href="/whats-new" hx-get="/whats-new">What's new</a>
-      <a class="button" href="/contribute" hx-get="/contribute">Add a skill</a>
+  <header class="topbar" hx-boost="true" hx-target="#content">
+    <a class="brand" href="/">HTMX Skill Hub</a>
+    <nav aria-label="Main">
+      <a href="/">Browse</a>
+      <a href="/whats-new">What's new</a>
+      <a class="button" href="/contribute">Add a skill</a>
     </nav>
   </header>
 

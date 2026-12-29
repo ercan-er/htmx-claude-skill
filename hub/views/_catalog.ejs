@@ -1,14 +1,14 @@
-<div id="catalog" class="catalog"<% if (typeof oob !== 'undefined' && oob) { %> hx-swap-oob="true"<% } %>>
+<div id="catalog" class="catalog" hx-boost="true" hx-target="#content"<% if (typeof oob !== 'undefined' && oob) { %> hx-swap-oob="true"<% } %>>
   <p class="count" aria-live="polite"><%= entries.length %> of <%= total %> skills</p>
   <% if (entries.length === 0 && !q) { %>
-    <p class="empty">No skills in this category yet. <a href="/contribute" hx-get="/contribute" hx-target="#content" hx-push-url="true">Add the first one</a>.</p>
+    <p class="empty">No skills in this category yet. <a href="/contribute">Add the first one</a>.</p>
   <% } else if (entries.length === 0) { %>
-    <p class="empty">Nothing matches "<%= q %>". Try another word, or <a href="/contribute" hx-get="/contribute" hx-target="#content" hx-push-url="true">add it yourself</a>.</p>
+    <p class="empty">Nothing matches "<%= q %>". Try another word, or <a href="/contribute">add it yourself</a>.</p>
   <% } else { %>
-    <ul hx-target="#content" hx-push-url="true">
+    <ul>
       <% entries.forEach((entry) => { %>
         <li>
-          <a href="/skills/<%= entry.slug %>" hx-get="/skills/<%= entry.slug %>">
+          <a href="/skills/<%= entry.slug %>">
             <span class="title"><%= entry.title %></span>
             <span class="meta"><%= entry.category %><% if (entry.contributed) { %> · contributed<% } %></span>
           </a>

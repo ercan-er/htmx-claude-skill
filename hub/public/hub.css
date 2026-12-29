@@ -164,6 +164,7 @@ main:focus, h1[tabindex="-1"]:focus { outline: none; }
 
 .card {
   display: grid;
+  align-content: start;
   gap: 0.35rem;
   padding: 1rem;
   border: 1px solid var(--line);
@@ -248,8 +249,10 @@ textarea {
   resize: vertical;
 }
 
+.editor > div { display: flex; flex-direction: column; gap: 0.35rem; }
+
 .preview {
-  min-height: 100%;
+  flex: 1;
   padding: 0.5rem 1rem;
   border: 1px dashed var(--line);
   border-radius: var(--radius);

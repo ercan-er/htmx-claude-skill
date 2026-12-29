@@ -4,7 +4,7 @@
     <% if (pullRequest.prefilled) { %>GitHub opens with the file filled in.<% } else { %>GitHub opens an empty file with the right name. This skill is too long to fill in for you, so copy the text below into it.<% } %></p>
   <p class="actions">
     <a class="button" href="<%= pullRequest.url %>" target="_blank" rel="noopener">Open a pull request</a>
-    <a href="/skills/<%= slug %>" hx-get="/skills/<%= slug %>" hx-target="#content" hx-push-url="true">View your skill</a>
+    <a href="/skills/<%= slug %>" hx-boost="true" hx-target="#content">View your skill</a>
   </p>
   <% if (!pullRequest.prefilled) { %><div class="markdown"><pre tabindex="0" aria-label="The file to copy"><code><%= content %></code></pre></div><% } %>
 </section>

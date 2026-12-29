@@ -23,10 +23,17 @@ const TITLE_RESERVED = 'This title is reserved. Choose another title.';
 const SAVE_FAILED = 'The skill could not be saved. Your text is still here: check that the contributions folder is writable, then try again.';
 const FORM_EXPIRED = 'This page had expired, so nothing was saved. Your text is still here: save again.';
 const SITE_TITLE = 'HTMX Skill Hub';
-const LEADING_HEADING = /^\s*#\s+.*\n/;
+const LEADING_HEADING = /^\s*#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*(?:\r?\n|$)/;
 
 function isHtmx(req) {
   return req.get('HX-Request') === 'true' && req.get('HX-History-Restore-Request') !== 'true';
+}
+
+/** The text without its first heading when that repeats the title, which the page already shows. */
+function withoutRepeatedTitle({ title, body }) {
+  const heading = LEADING_HEADING.exec(body);
+  const repeats = heading && heading[1].trim().toLowerCase() === title.trim().toLowerCase();
+  return repeats ? body.slice(heading[0].length) : body;
 }
 
 function contributionValues(input) {
@@ -158,7 +165,7 @@ function createApp({ root = path.join(__dirname, '..'), contributionsDir = path.
       respond(req, res, '_not_found', { title: 'Not found' }, 404);
       return;
     }
-    const html = entry.kind === 'markdown' ? renderMarkdown(entry.body.replace(LEADING_HEADING, '')) : null;
+    const html = entry.kind === 'markdown' ? renderMarkdown(withoutRepeatedTitle(entry)) : null;
     respond(req, res, '_entry', { title: entry.title, entry, html });
   });
 

@@ -339,3 +339,31 @@ test('headings get the ids GitHub gives them, and nothing else slips in', () => 
   assert.match(html, /<h2>Raw<\/h2>/);
   assert.match(renderMarkdown('## Again'), /<h2 id="again">/);
 });
+
+test('links inside the hub are boosted, so Ctrl and Cmd clicks open a new tab', async () => {
+  const hub = await startHub();
+  try {
+    for (const address of ['/', '/whats-new', '/skills/realtime', '/skills/nope', '/search?q=zzzz']) {
+      const html = await (await fetch(hub.base + address)).text();
+      assert.doesNotMatch(html, /<a[^>]*\shx-get=/, address);
+      assert.match(html, /<header[^>]* hx-boost="true"/);
+      assert.match(html, /id="catalog"[^>]* hx-boost="true"/);
+    }
+  } finally {
+    await hub.close();
+  }
+});
+
+test('a first heading stays on the page unless it repeats the title', async () => {
+  const hub = await startHub();
+  try {
+    await contribute(hub, { title: 'Own heading', body: `# Step one: prepare\n\n${'x'.repeat(50)}` });
+    const own = await (await fetch(`${hub.base}/skills/own-heading`, { headers: HTMX })).text();
+    assert.match(own, /<h1 id="step-one-prepare">Step one: prepare<\/h1>/);
+    await contribute(hub, { title: 'Same heading', body: `# Same Heading #\n\n${'x'.repeat(50)}` });
+    const same = await (await fetch(`${hub.base}/skills/same-heading`, { headers: HTMX })).text();
+    assert.equal(same.match(/<h1/g).length, 1);
+  } finally {
+    await hub.close();
+  }
+});

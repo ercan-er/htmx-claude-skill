@@ -1,4 +1,4 @@
-<ul class="news" hx-target="#content" hx-push-url="true">
+<ul class="news" hx-boost="true" hx-target="#content">
   <% items.forEach((item) => { %>
     <li>
       <span class="version">htmx <%= item.version %></span>
@@ -6,7 +6,7 @@
         <h3><%= item.title %></h3>
         <p><%= item.summary %></p>
         <% if (item.reference) { %>
-          <a href="/skills/<%= item.reference %>" hx-get="/skills/<%= item.reference %>">Read the reference</a>
+          <a href="/skills/<%= item.reference %>">Read the reference</a>
         <% } %>
       </div>
     </li>
