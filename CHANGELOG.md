@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-11
+
+### Added
+- Skill Hub (`hub/`, `npm run hub`): browse and search the skill, read what is new in htmx, and add a skill with a
+  live Markdown preview that opens a pull request
+- `contributions/` for skills people add, with its format in `contributions/README.md`
+- Claude Code plugin: install with `/plugin marketplace add ercan-er/htmx-claude-skill` (proposed by hasansezertasan
+  in #7)
+- CI workflow running the skill tests and the hub tests on every pull request
+
+### Changed
+- README rewritten: installation for Claude Code, Cursor and Codex, and an index of the references and patterns
+- Tabs pattern: `hx-boost` instead of `hx-get` on the links, so Ctrl and Cmd clicks open a new tab
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

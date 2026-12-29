@@ -1,237 +1,199 @@
-# HTMX Expert Skill v2
+# HTMX Expert
 
-> Stop building CRUD apps like it's 2018.
+[![CI](https://github.com/ercan-er/htmx-claude-skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ercan-er/htmx-claude-skill/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![htmx 1.9 and 2.x](https://img.shields.io/badge/htmx-1.9%20%7C%202.x-3366cc.svg)](https://htmx.org)
 
-A modular, AI-optimized, production-grade HTMX skill for Claude, Cursor and Codex.
+An agent skill that teaches Claude Code, Cursor and Codex to write HTMX the server-first way: the server returns HTML
+fragments, swaps are deliberate, and the browser stays thin.
 
-This skill enforces:
+- [Why](#why)
+- [Installation](#installation)
+- [Usage](#usage)
+- [What is inside](#what-is-inside)
+- [Skill Hub](#skill-hub)
+- [Development](#development)
+- [Contributing](#contributing)
 
-- HTML-over-the-wire architecture
-- Server-driven UI
-- Fragment-based rendering
-- Correct swap strategies
-- Progressive enhancement
-- Security-first mindset
-- Anti-SPA discipline
+## Why
 
-If you are serious about HTMX, this is not optional.
+Asked for HTMX, coding agents often fall back on single-page app habits: JSON endpoints, hand-built DOM, a broken Back
+button. This skill gives them the rules and the reference material to do it properly.
 
----
-
-# Why This Exists
-
-Most AI-generated HTMX code:
-
-- Returns JSON ❌
-- Rebuilds DOM manually ❌
-- Mimics React patterns ❌
-- Ignores swap strategies ❌
-- Breaks browser history ❌
-
-This skill fixes that.
-
-It forces AI to think like a server-driven architect.
-
----
-
-# What Makes This Different?
-
-Unlike generic HTMX snippets, this skill:
-
-✔ Enforces HTML-over-the-wire  
-✔ Prevents SPA anti-patterns  
-✔ Designs fragment architecture  
-✔ Uses OOB swaps correctly  
-✔ Handles validation properly  
-✔ Maintains browser history  
-✔ Mentions CSRF and security  
-✔ Includes production performance advice  
-
-This is opinionated on purpose.
-
----
-
-# Who Is This For?
-
-- SaaS founders
-- Backend-heavy teams
-- Internal tool builders
-- Admin panel developers
-- Teams migrating away from SPA
-- Engineers tired of unnecessary frontend complexity
-
----
-
-# Who Should NOT Use This?
-
-- Canvas-heavy apps
-- WebGL apps
-- Offline-first SPA
-- Complex client-side state apps
-
-This skill is server-first.
-
----
-
-# Included
-
-- **Modular skill layout:** core rules (`skill/skills.md`), activation (`skill/activation.md`), reference docs (`skill/reference/`)
-- Reference: attributes, triggers, swap, events, server-patterns, validation, security, performance, headers, anti-patterns, htmx-2-migration, realtime, accessibility, testing
-- Enterprise Strict Version (`ENTERPRISE.SKILL.md`)
-- Express + HTMX Production Demo
-- Real-world patterns
-- Anti-pattern enforcement
-- Test suite
-- Semantic versioning
-- Release workflow
-
----
-
-# Installation
-
-## For Cursor
-
-1. Copy the skill files to your Cursor skills directory:
-   ```bash
-   cp -r . ~/.cursor/skills/htmx-expert/
-   ```
-
-2. Or install via npm (when published):
-   ```bash
-   npm install -g htmx-skill
-   ```
-
-## For Codex
-
-1. Copy the skill files to your Codex skills directory:
-   ```bash
-   cp -r . $CODEX_HOME/skills/htmx-expert/
-   ```
-
----
-
-# Usage
-
-The skill automatically activates when you:
-- Use or ask about `hx-` attributes and HTMX patterns
-- Build server-driven UIs and CRUD with minimal JS
-- Work with HTML fragments, HX-Request, or partial templates
-- Migrate from React/Vue to HTMX or implement progressive enhancement
-
-See [skill/activation.md](skill/activation.md) for full activation rules.
-
----
-
-# Example: Correct HTMX CRUD
-
-Instead of:
+Without it:
 
 ```js
-fetch("/todos")
-  .then(res => res.json())
-  .then(data => buildDOM(data))
+fetch('/todos')
+  .then((res) => res.json())
+  .then((todos) => renderList(todos));
 ```
 
-Do this:
+With it:
 
 ```html
-<div id="todo-list" 
-     hx-get="/todos"
-     hx-trigger="load">
-  <!-- Server returns HTML fragments -->
-</div>
+<div id="todo-list" hx-get="/todos" hx-trigger="load"></div>
 ```
 
-```javascript
-// Server returns HTML, not JSON
+```js
 app.get('/todos', (req, res) => {
-  res.render('_todo_list', { todos });
+  const view = req.get('HX-Request') ? '_todo_list' : 'index';
+  res.render(view, { todos });
 });
 ```
 
----
+The skill holds the agent to these rules:
 
-# Quick Start
+- Return HTML, not JSON: a fragment for `HX-Request`, a full page otherwise.
+- Choose `hx-target` and `hx-swap` on purpose, and update several areas with out-of-band swaps.
+- Send form errors back as the form, with a 422 status and the input kept.
+- Keep the address, the Back button and reload working.
+- Protect every write against CSRF and escape what users typed.
+- Manage focus and live regions, so swapped content is accessible.
+- Check the htmx major version before writing attributes.
 
-## Run the Express Demo
+It is a good fit for CRUD apps, admin panels, internal tools and teams moving off a single-page app. It is the wrong
+tool for canvas or WebGL work, offline-first apps and interfaces with heavy client-side state.
+
+## Installation
+
+### Claude Code
+
+Install it as a plugin, inside Claude Code:
+
+```
+/plugin marketplace add ercan-er/htmx-claude-skill
+/plugin install htmx-expert@htmx-claude-skill
+```
+
+Or clone it as a personal skill:
 
 ```bash
-cd examples/express-demo
-npm install
-npm start
+git clone https://github.com/ercan-er/htmx-claude-skill.git ~/.claude/skills/htmx-expert
 ```
 
-Visit `http://localhost:3000` to see HTMX in action.
-
-## Explore Patterns
-
-Check out the pattern examples in `examples/` (e.g. `examples/express-demo/`). For detailed attribute, swap, and server guidance see `skill/reference/`.
-
----
-
-# Project Structure
-
-```
-htmx-skill/
-├── SKILL.md                 # Entry point → skill/skills.md
-├── ENTERPRISE.SKILL.md      # Enterprise patterns
-├── skill/
-│   ├── skills.md            # Core HTMX expert (rules, activation context)
-│   ├── activation.md        # When to activate this skill
-│   └── reference/           # Detailed reference docs
-│       ├── attributes.md
-│       ├── triggers.md
-│       ├── swap.md
-│       ├── events.md
-│       ├── server-patterns.md
-│       ├── validation.md
-│       ├── security.md
-│       ├── performance.md
-│       ├── headers.md
-│       ├── anti-patterns.md
-│       ├── htmx-2-migration.md
-│       ├── realtime.md
-│       ├── accessibility.md
-│       └── testing.md
-├── examples/                # Express demo, pattern examples
-├── tests/                   # Validation tests
-└── .github/workflows/       # CI/CD
-```
-
----
-
-# Testing
-
-Run the test suite:
+### Cursor
 
 ```bash
-npm test
+git clone https://github.com/ercan-er/htmx-claude-skill.git ~/.cursor/skills/htmx-expert
 ```
 
-This validates:
-- Skill file format compliance
-- Example file structure
-- HTMX pattern correctness
+### Codex
 
----
+```bash
+git clone https://github.com/ercan-er/htmx-claude-skill.git ~/.agents/skills/htmx-expert
+```
 
-# Contributing
+Update a cloned copy with `git pull` in its folder. To share the skill with a team, put it in the project instead:
+`.claude/skills/`, `.cursor/skills/` or `.agents/skills/`.
 
-Contributions welcome! Please ensure:
-- Skills follow the format guidelines
-- Examples demonstrate correct HTMX patterns
-- Tests pass before submitting PRs
+## Usage
 
----
+The skill activates by itself when the code has `hx-` attributes or when you ask about HTMX, fragments or server-driven
+UI. Some prompts to try:
 
-# License
+- "Add inline editing to this table with HTMX."
+- "This form reloads the page on errors. Return the errors with a 422 instead."
+- "Move this React list to HTMX and keep the Back button working."
+- "Upgrade this project from htmx 1.9 to 2."
 
-MIT License - see [LICENSE](LICENSE) file
+The exact conditions are in [skill/activation.md](skill/activation.md).
 
----
+## What is inside
 
-# Related Resources
+The agent reads [SKILL.md](SKILL.md) and the [core rules](skill/skills.md) first, then opens only the reference the task
+needs, which keeps the context small.
 
-- [HTMX Documentation](https://htmx.org/docs/)
-- [HTMX Examples](https://htmx.org/examples/)
-- [HTMX GitHub](https://github.com/bigskysoftware/htmx)
+### References
+
+| Topic | What it covers |
+|---|---|
+| [Attributes](skill/reference/attributes.md) | Requests, targeting, history and the other core attributes |
+| [Triggers](skill/reference/triggers.md) | Debouncing, polling, lazy loading |
+| [Swap](skill/reference/swap.md) | Swap strategies and modifiers |
+| [Events](skill/reference/events.md) | The request lifecycle |
+| [Headers](skill/reference/headers.md) | `HX-Trigger`, `HX-Redirect` and other response headers |
+| [Server patterns](skill/reference/server-patterns.md) | Fragments and full pages from one endpoint |
+| [Validation](skill/reference/validation.md) | Form errors and 422 responses in htmx 1.x and 2.x |
+| [Security](skill/reference/security.md) | CSRF, escaping, trusted input |
+| [Performance](skill/reference/performance.md) | Caching and payload size |
+| [Accessibility](skill/reference/accessibility.md) | Focus, live regions, keyboard users |
+| [Real-time](skill/reference/realtime.md) | Polling, SSE and WebSockets, and how to choose |
+| [Testing](skill/reference/testing.md) | Fragment endpoints and swaps |
+| [htmx 2 migration](skill/reference/htmx-2-migration.md) | Upgrading from 1.x |
+| [Anti-patterns](skill/reference/anti-patterns.md) | What to refuse |
+
+[ENTERPRISE.SKILL.md](ENTERPRISE.SKILL.md) is a separate, stricter guide for large applications: error handling, rate
+limiting, monitoring and code organization.
+
+### Examples
+
+- **Patterns**, one self-contained HTML file each:
+  [bulk update](examples/patterns/bulk-update.html),
+  [infinite scroll](examples/patterns/infinite-scroll.html),
+  [inline edit](examples/patterns/inline-edit.html),
+  [live search](examples/patterns/live-search.html),
+  [modal](examples/patterns/modal.html),
+  [tabs with history](examples/patterns/tabs-history.html).
+- **Express demo**, a complete todo app: run `npm install && npm start` in
+  [examples/express-demo](examples/express-demo), then open http://localhost:3000.
+
+## Skill Hub
+
+A small local web app to browse the skill, read what changed in htmx, and write skills of your own. It is built with
+Express and htmx, following the rules it documents.
+
+![The Skill Hub home page: the list of skills with search on the left, the latest htmx changes on the right](docs/skill-hub.png)
+
+```bash
+npm run hub
+```
+
+Then open http://localhost:3100. It needs Node 22.12 or newer.
+
+- **Browse:** search every reference, pattern and contributed skill, filtered by category.
+- **What's new:** the htmx 2.0 and 1.9 changes that affect how you write HTMX, each linked to its reference.
+- **Add a skill:** write it in Markdown with a live preview. The hub saves it in `contributions/` and opens GitHub with
+  the file filled in, ready for a pull request.
+
+`PORT` changes the port. The hub writes files and has no sign-in, so it only answers on your own computer; set
+`HOST=0.0.0.0` only on a network you trust.
+
+## Development
+
+```
+SKILL.md              Entry point: which reference to open for which task
+ENTERPRISE.SKILL.md   Guide for large applications
+.claude-plugin/       Claude Code plugin and marketplace manifests
+skill/                Core rules, activation conditions and references
+examples/             Patterns and the Express demo
+contributions/        Skills added by the community
+hub/                  The Skill Hub web app
+tests/                Checks for the skill files, examples, links and plugin manifests
+```
+
+```bash
+npm test               # the skill: no install needed
+npm ci --prefix hub    # once, before the hub tests
+npm run test:hub       # the hub
+```
+
+Both run on every pull request. Changes are listed in the [changelog](CHANGELOG.md), and versions follow
+[Semantic Versioning](https://semver.org).
+
+## Contributing
+
+Contributions are welcome.
+
+- **A new skill:** write it in the Skill Hub, or add a file as described in
+  [contributions/README.md](contributions/README.md).
+- **A fix or a new reference:** link a new reference from both `SKILL.md` and `skill/skills.md`; the tests check this.
+- **A question or an idea:** [open an issue](https://github.com/ercan-er/htmx-claude-skill/issues).
+
+Run `npm test` before you open a pull request.
+
+## License
+
+[MIT](LICENSE)
+
+This is a community project. It is not affiliated with [htmx](https://htmx.org), whose
+[documentation](https://htmx.org/docs/) is the best place to learn the library itself.

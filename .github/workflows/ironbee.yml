@@ -27,9 +27,8 @@ jobs:
           verification_mode: platform
           verification_apply_fix: false
           # Where the app runs during the workflow: on this runner ...
-          app_install_command: npm ci
-          app_build_command: npm run build
-          app_start_command: node tests/skill-validation.test.js && node tests/examples.test.js"
-          app_port: 3000
-          # ... or at a preview URL instead of the four lines above:
+          app_install_command: npm ci --prefix hub
+          app_start_command: npm --prefix hub start
+          app_port: 3100
+          # ... or at a preview URL instead of the three lines above:
           # app_url: https://preview.example.com

@@ -1,0 +1,12 @@
+<section class="page done">
+  <h1 tabindex="-1" autofocus>Saved: <%= name %></h1>
+  <p class="lead">Your skill is in the hub now. To add it to the skill for everyone, open a pull request:
+    <% if (pullRequest.prefilled) { %>GitHub opens with the file filled in.<% } else { %>GitHub opens an empty file with the right name. This skill is too long to fill in for you, so copy the text below into it.<% } %></p>
+  <p class="actions">
+    <a class="button" href="<%= pullRequest.url %>" target="_blank" rel="noopener">Open a pull request</a>
+    <a href="/skills/<%= slug %>" hx-boost="true" hx-target="#content">View your skill</a>
+  </p>
+  <% if (!pullRequest.prefilled) { %><div class="markdown"><pre tabindex="0" aria-label="The file to copy"><code><%= content %></code></pre></div><% } %>
+</section>
+<%# The list comes back whole, with the new skill in it, so the search goes back to empty with it. %>
+<% if (oob) { %><%- include('_search', { q: '', category: '', oob: true }) %><%- include('_catalog', { entries, q: '', total, oob: true }) %><% } %>

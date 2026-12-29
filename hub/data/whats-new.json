@@ -1,0 +1,56 @@
+[
+  {
+    "version": "2.0",
+    "title": "Extensions moved out of the core",
+    "summary": "SSE, WebSockets and the other extensions are separate packages now (htmx-ext-sse, htmx-ext-ws). The hx-sse and hx-ws attributes are gone.",
+    "reference": "realtime"
+  },
+  {
+    "version": "2.0",
+    "title": "One setting decides which responses swap",
+    "summary": "htmx.config.responseHandling maps status codes to swap or error. 4xx and 5xx still do not swap by default, so a 422 form needs an entry.",
+    "reference": "validation"
+  },
+  {
+    "version": "2.0",
+    "title": "DELETE sends its parameters in the URL",
+    "summary": "Like GET, a DELETE request puts its parameters in the query string. A server that read the body must read the query instead.",
+    "reference": "htmx-2-migration"
+  },
+  {
+    "version": "2.0",
+    "title": "Same-origin requests only, by default",
+    "summary": "htmx.config.selfRequestsOnly is on, so a request to another origin is refused unless you turn it off on purpose.",
+    "reference": "security"
+  },
+  {
+    "version": "2.0",
+    "title": "Internet Explorer is no longer supported",
+    "summary": "htmx 2 targets current browsers. Stay on 1.x if you must support IE.",
+    "reference": "htmx-2-migration"
+  },
+  {
+    "version": "2.0",
+    "title": "A compatibility extension for gradual upgrades",
+    "summary": "htmx-1-compat brings back 1.x behaviour so you can upgrade one page at a time and remove it when you are done.",
+    "reference": "htmx-2-migration"
+  },
+  {
+    "version": "1.9",
+    "title": "hx-on: attributes for inline event handling",
+    "summary": "One attribute per event, such as hx-on:click or hx-on::after-request. In 2.0 this is the only hx-on syntax.",
+    "reference": "events"
+  },
+  {
+    "version": "1.9",
+    "title": "View Transitions",
+    "summary": "Add transition:true to hx-swap, or turn on htmx.config.globalViewTransitions, to animate swaps where the browser supports it.",
+    "reference": "swap"
+  },
+  {
+    "version": "1.9",
+    "title": "hx-disabled-elt",
+    "summary": "Disables the elements you name while a request is in flight, so a form cannot be sent twice.",
+    "reference": "accessibility"
+  }
+]

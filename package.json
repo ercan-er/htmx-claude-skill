@@ -1,9 +1,10 @@
 {
   "name": "htmx-skill",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Modular HTMX expert skill v2 for Claude, Cursor, and Codex. Enforces HTML-over-the-wire, fragment rendering, server-driven UI, and production patterns.",
   "main": "SKILL.md",
   "files": [
+    ".claude-plugin/**/*",
     "SKILL.md",
     "ENTERPRISE.SKILL.md",
     "skill/**/*",
@@ -14,10 +15,12 @@
     "tests/**/*"
   ],
   "scripts": {
-    "test": "node tests/skill-validation.test.js && node tests/examples.test.js && node tests/reference-links.test.js",
+    "test": "node tests/skill-validation.test.js && node tests/examples.test.js && node tests/reference-links.test.js && node tests/plugin-manifest.test.js",
     "validate": "node tests/skill-validation.test.js",
     "examples": "node tests/examples.test.js",
-    "links": "node tests/reference-links.test.js"
+    "links": "node tests/reference-links.test.js",
+    "hub": "npm --prefix hub install && npm --prefix hub start",
+    "test:hub": "npm --prefix hub test"
   },
   "keywords": [
     "htmx",

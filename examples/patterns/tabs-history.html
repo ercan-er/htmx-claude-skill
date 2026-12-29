@@ -35,14 +35,15 @@
 </head>
 <body>
   <h1>Tabs with History Pattern</h1>
-  <p>Each tab is a real link, so it works without JavaScript. <code>hx-push-url</code> keeps the address and
-     the Back button in step, and the server renders the tab list and the panel together.</p>
+  <p>Each tab is a real link, so it works without JavaScript and opens in a new tab with Ctrl or Cmd.
+     <code>hx-boost</code> swaps the tabs in place and keeps the address and the Back button in step, and the server
+     renders the tab list and the panel together.</p>
 
-  <div id="tabs" hx-target="#tabs" hx-swap="outerHTML" hx-push-url="true">
+  <div id="tabs" hx-boost="true" hx-target="#tabs" hx-swap="outerHTML show:none">
     <nav class="tabs" aria-label="Account">
-      <a id="tab-profile" href="/account/profile" hx-get="/account/profile" aria-current="page">Profile</a>
-      <a id="tab-billing" href="/account/billing" hx-get="/account/billing">Billing</a>
-      <a id="tab-security" href="/account/security" hx-get="/account/security">Security</a>
+      <a id="tab-profile" href="/account/profile" aria-current="page">Profile</a>
+      <a id="tab-billing" href="/account/billing">Billing</a>
+      <a id="tab-security" href="/account/security">Security</a>
     </nav>
     <section id="tab-panel">
       <h2>Profile</h2>
@@ -57,6 +58,9 @@
     // With HX-Request: true, return only the #tabs fragment: the links with
     // aria-current="page" on the open one, and the new panel. Without it, return the full page with the
     // same fragment inside, so a reload or a shared link opens the right tab.
+    //
+    // hx-boost and not hx-get on the links: htmx leaves Ctrl and Cmd clicks on boosted links to
+    // the browser. A boosted link pushes its address, and show:none stops the scroll to the target.
     //
     // Each tab has its own address, so these are navigation links, not role="tab", which
     // promises arrow-key movement. The ids let htmx keep focus on the link after the swap.
